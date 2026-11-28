@@ -21,20 +21,14 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatConfig;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
-import com.gtnewhorizon.gtnhlib.util.numberformatting.options.CompactOptions;
 import gregtech.api.util.GTUtility;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
-
-import java.math.RoundingMode;
 
 public abstract class AbstractFluidDisplayWidget<W extends AbstractFluidDisplayWidget<W>> extends Widget<W> implements RecipeViewerIngredientProvider {
 
     public static final String UNIT_BUCKET = "B";
     public static final String UNIT_LITER = "L";
-
-    private static final CompactOptions AMOUNT_FORMAT = new CompactOptions().setCompactThreshold(10_000)
-            .setDecimalPlaces(1).setRoundingMode(RoundingMode.DOWN);
 
     private final Box contentPadding = new Box().all(1);
     private @Nullable String unit = null;
@@ -79,7 +73,7 @@ public abstract class AbstractFluidDisplayWidget<W extends AbstractFluidDisplayW
                 // we only apply padding there
                 GuiDraw.drawScaledAlignedTextInBox(s, this.contentPadding.getLeft(), 0, getArea().width - this.contentPadding.getLeft(), getArea().height, Alignment.BottomRight);
             } else {
-                drawSlotAmount(NumberFormatUtil.formatNumberCompact(FluidUtils.fluidAmount(fluid), AMOUNT_FORMAT), this.contentPadding.getLeft(), this.contentPadding.getTop(),
+                drawSlotAmount(NumberFormatUtil.formatFluidSlotAmount(FluidUtils.fluidAmount(fluid)), this.contentPadding.getLeft(), this.contentPadding.getTop(),
                         getArea().width - this.contentPadding.horizontal(), getArea().height - this.contentPadding.vertical());
             }
         }
