@@ -30,6 +30,15 @@ public abstract class AbstractFluidDisplayWidget<W extends AbstractFluidDisplayW
     public static final String UNIT_BUCKET = "B";
     public static final String UNIT_LITER = "L";
 
+    // Widget classes that override how the unit is picked, so they keep their own amount text
+    private static final ClassValue<Boolean> CUSTOM_UNIT_CLASSES = new ClassValue<Boolean>() {
+
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return overridesUnit(type);
+        }
+    };
+
     private final Box contentPadding = new Box().all(1);
     private @Nullable String unit = null;
     private @Nullable SIPrefix baseUnitPrefix = null;
@@ -67,7 +76,7 @@ public abstract class AbstractFluidDisplayWidget<W extends AbstractFluidDisplayW
         super.drawOverlay(context, widgetTheme);
         FluidStack fluid = getFluidStack();
         if (fluid != null && displayAmountText()) {
-            if (this.unit != null || this.baseUnitPrefix != null) {
+            if (this.unit != null || this.baseUnitPrefix != null || CUSTOM_UNIT_CLASSES.get(getClass())) {
                 String s = NumberFormat.format(getBaseUnitAmount(FluidUtils.fluidAmount(fluid)), NumberFormat.AMOUNT_TEXT) + getBaseUnit();
                 // it doesn't consider the 1px border in item slots for amount text, but it looks weird when it touches the left border, so
                 // we only apply padding there
@@ -76,6 +85,19 @@ public abstract class AbstractFluidDisplayWidget<W extends AbstractFluidDisplayW
                 drawSlotAmount(NumberFormatUtil.formatFluidSlotAmount(FluidUtils.fluidAmount(fluid)), this.contentPadding.getLeft(), this.contentPadding.getTop(),
                         getArea().width - this.contentPadding.horizontal(), getArea().height - this.contentPadding.vertical());
             }
+        }
+    }
+
+    static boolean overridesUnit(Class<?> type) {
+        return isOverridden(type, "getBaseUnit") || isOverridden(type, "getBaseUnitSiPrefix")
+                || isOverridden(type, "getBaseUnitAmount", double.class);
+    }
+
+    private static boolean isOverridden(Class<?> type, String name, Class<?>... parameterTypes) {
+        try {
+            return type.getMethod(name, parameterTypes).getDeclaringClass() != AbstractFluidDisplayWidget.class;
+        } catch (NoSuchMethodException e) {
+            return false;
         }
     }
 
