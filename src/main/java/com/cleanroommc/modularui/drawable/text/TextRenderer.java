@@ -167,7 +167,16 @@ public class TextRenderer {
 
     public void drawCut(Line line) {
         if (line.width > this.maxWidth) {
-            String cutText = getFontRenderer().trimStringToWidth(line.getText(), (int) (this.maxWidth - 6)) + "...";
+            FontRenderer fontRenderer = getFontRenderer();
+
+            int availableWidth = (int) (this.maxWidth / this.scale);
+            int ellipsisWidth = fontRenderer.getStringWidth("...");
+
+            String cutText = fontRenderer.trimStringToWidth(
+                    line.getText(),
+                    Math.max(0, availableWidth - ellipsisWidth)
+            ) + "...";
+
             drawMeasuredLines(Collections.singletonList(line(cutText)));
         } else {
             drawMeasuredLines(Collections.singletonList(line));
