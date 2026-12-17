@@ -800,6 +800,17 @@ public class TestGuis extends CustomModularScreen {
                                 .child(draggableSupplier.get())));
     }
 
+    public static @NotNull ModularPanel buildCoverGapUI() {
+        return ModularPanel.defaultPanel("cover_gap")
+                .size(120)
+                .child(new ParentWidget<>()
+                        .left(20).top(20)
+                        .coverChildren()
+                        .padding(4)
+                        .background(new Rectangle().color(0xFFFF0000))
+                        .child(new ButtonWidget<>().size(18).left(40).top(30)));
+    }
+
     private static Rectangle rndRect(IntList colors, Random random) {
         int i = random.nextInt(colors.size());
         int c = colors.removeInt(i);
