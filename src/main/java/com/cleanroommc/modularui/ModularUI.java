@@ -19,7 +19,7 @@ import java.util.function.Predicate;
 public class ModularUI {
 
     static final String DEPENDENCIES = "required-after:gtnhmixins@[2.0.1,); "
-            + "required-after:gtnhlib@[0.2.0,);"
+            + "required-after:gtnhlib@[0.12.12,);"
             + "after:NotEnoughItems@[2.3.27-GTNH,);"
             + "after:hodgepodge@[2.0.0,);"
             + "before:gregtech;";
