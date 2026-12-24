@@ -182,10 +182,14 @@ public class ScrollArea extends Area {
         if (!isInside(x, y)) {
             return false;
         }
-        if (this.scrollX != null && this.scrollX.isInsideScrollbarArea(this, x, y)) {
+
+        int localX = x - this.x;
+        int localY = y - this.y;
+
+        if (this.scrollX != null && this.scrollX.isInsideScrollbarArea(this, localX, localY)) {
             return true;
         }
-        return this.scrollY != null && this.scrollY.isInsideScrollbarArea(this, x, y);
+        return this.scrollY != null && this.scrollY.isInsideScrollbarArea(this, localX, localY);
     }
 
     public boolean isScrollBarXActive() {
