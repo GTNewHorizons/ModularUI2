@@ -7,6 +7,7 @@ import com.cleanroommc.modularui.factory.inventory.InventoryTypes;
 import com.cleanroommc.modularui.utils.Platform;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -71,6 +72,13 @@ public class PlayerInventoryGuiFactory extends AbstractUIFactory<PlayerInventory
     @Override
     public @NotNull IGuiHolder<PlayerInventoryGuiData> getGuiHolder(PlayerInventoryGuiData data) {
         return Objects.requireNonNull(castGuiHolder(data.getUsedItemStack().getItem()), "Item was not a gui holder!");
+    }
+
+    @Override
+    public boolean canOpenFromClient(EntityPlayer player, PlayerInventoryGuiData guiData) {
+        // the item can be gone by the time the packet arrives
+        ItemStack stack = guiData.getUsedItemStack();
+        return stack != null && castGuiHolder(stack.getItem()) != null && super.canOpenFromClient(player, guiData);
     }
 
     @Override

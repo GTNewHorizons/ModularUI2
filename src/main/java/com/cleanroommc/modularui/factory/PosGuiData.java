@@ -3,6 +3,7 @@ package com.cleanroommc.modularui.factory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.World;
 
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
 import org.jetbrains.annotations.NotNull;
@@ -64,6 +65,8 @@ public class PosGuiData extends GuiData {
 
     public TileEntity getTileEntity() {
         // no blockpos needed
-        return getWorld().getTileEntity(this.x, this.y, this.z);
+        World world = getWorld();
+        // don't load the chunk
+        return world.blockExists(this.x, this.y, this.z) ? world.getTileEntity(this.x, this.y, this.z) : null;
     }
 }

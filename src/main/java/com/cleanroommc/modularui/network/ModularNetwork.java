@@ -1,7 +1,9 @@
 package com.cleanroommc.modularui.network;
 
 import com.cleanroommc.modularui.api.IMuiScreen;
+import com.cleanroommc.modularui.factory.PlayerInventoryGuiData;
 import com.cleanroommc.modularui.network.packets.PacketSyncHandler;
+import com.cleanroommc.modularui.screen.ModularContainer;
 import com.cleanroommc.modularui.value.sync.ModularSyncManager;
 import com.cleanroommc.modularui.value.sync.SyncHandler;
 
@@ -11,6 +13,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.PacketBuffer;
+import net.minecraftforge.common.ForgeHooks;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -134,6 +137,11 @@ public abstract class ModularNetwork {
         }
 
         @Override
+        public void closeScreensOf(EntityPlayer player, PlayerInventoryGuiData guiData) {
+            get(player).closeScreensOf(player, guiData);
+        }
+
+        @Override
         public void reopen(EntityPlayer player, int networkId, boolean sync) {
             get(player).reopen(player, networkId, sync);
         }
@@ -172,6 +180,20 @@ public abstract class ModularNetwork {
 
         public void closeContainer(int networkId, boolean dispose, EntityPlayerMP player) {
             closeContainer(networkId, dispose, player, true);
+        }
+
+        @Override
+        public void reopen(EntityPlayer player, int networkId, boolean sync) {
+            super.reopen(player, networkId, sync);
+            // don't wait for the check in the next player tick
+            if (!ForgeHooks.canInteractWith(player, player.openContainer)) player.closeScreen();
+        }
+
+        @Override
+        boolean canInteractWith(EntityPlayer player, ModularContainer container) {
+            if (player.openContainer != container) return container.canInteractWith(player);
+            // mods can allow it in an event, but only for the open container and while its tile is there
+            return container.isTileThere() && ForgeHooks.canInteractWith(player, container);
         }
     }
 }
