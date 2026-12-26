@@ -1,6 +1,7 @@
 package com.cleanroommc.modularui.network;
 
 import com.cleanroommc.modularui.ModularUI;
+import com.cleanroommc.modularui.factory.PlayerInventoryGuiData;
 import com.cleanroommc.modularui.network.packets.CloseAllGuiPacket;
 import com.cleanroommc.modularui.network.packets.CloseGuiPacket;
 import com.cleanroommc.modularui.network.packets.PacketSyncHandler;
@@ -67,7 +68,7 @@ public abstract class ModularNetworkSide {
     @ApiStatus.Internal
     public void receivePacket(EntityPlayer player, PacketSyncHandler packet) {
         ModularSyncManager msm = activeScreens.get(packet.networkId);
-        if (msm == null) return; // silently discard packets for inactive screens
+        if (msm == null || !canInteractWith(player, msm.getContainer())) return; // silently discard packets for inactive or unusable screens
         try {
             int id = packet.action ? 0 : packet.packet.readVarIntFromBuffer();
             msm.receiveWidgetUpdate(packet.panel, packet.key, packet.action, id, packet.packet);
@@ -103,6 +104,20 @@ public abstract class ModularNetworkSide {
         }
     }
 
+    /**
+     * Closes the screens that are still active for this item slot.
+     */
+    @ApiStatus.Internal
+    public void closeScreensOf(EntityPlayer player, PlayerInventoryGuiData guiData) {
+        for (int networkId : activeScreens.keySet().toIntArray()) {
+            ModularSyncManager msm = activeScreens.get(networkId);
+            if (msm != null && msm.getContainer().getGuiData() instanceof PlayerInventoryGuiData other &&
+                    other.getInventoryType() == guiData.getInventoryType() && other.getSlotIndex() == guiData.getSlotIndex()) {
+                closeContainer(networkId, true, player, false);
+            }
+        }
+    }
+
     abstract void closeContainer(EntityPlayer player);
 
     void deactivate(int networkId, boolean dispose) {
@@ -129,6 +144,11 @@ public abstract class ModularNetworkSide {
 
     @ApiStatus.Internal
     public void reopen(EntityPlayer player, int networkId, boolean sync) {
-        reopen(player, activeScreens.get(networkId), sync);
+        ModularSyncManager msm = activeScreens.get(networkId);
+        if (msm != null) reopen(player, msm, sync);
+    }
+
+    boolean canInteractWith(EntityPlayer player, ModularContainer container) {
+        return true;
     }
 }
