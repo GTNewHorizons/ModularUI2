@@ -4,11 +4,13 @@ import com.cleanroommc.modularui.ModularUI;
 import com.cleanroommc.modularui.animation.Animator;
 import com.cleanroommc.modularui.animation.IAnimator;
 import com.cleanroommc.modularui.animation.Wait;
+import com.cleanroommc.modularui.api.GuiAxis;
 import com.cleanroommc.modularui.api.IPanelHandler;
 import com.cleanroommc.modularui.api.IThemeApi;
 import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.layout.IViewportStack;
+import com.cleanroommc.modularui.api.widget.IGuiAction;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.drawable.GuiDraw;
 import com.cleanroommc.modularui.drawable.GuiTextures;
@@ -761,6 +763,49 @@ public class TestGuis extends CustomModularScreen {
                                 .fullWidth()
                                 .numbersLong(-100_000_000_000_000L, 100_000_000_000_000L)
                                 .usingScrollStep()));
+    }
+
+    public static @NotNull ModularPanel buildScrollDirectionUI() {
+        StringValue lastScroll = new StringValue("none");
+        ListWidget<IWidget, ?> verticalList = new ListWidget<>()
+                .size(80, 90)
+                .children(30, i -> scrollCell(String.valueOf(i + 1)).widthRel(1f).height(16));
+        Grid grid = new Grid()
+                .size(80, 90)
+                .scrollable()
+                .gridOfWidthHeight(12, 12, (x, y, i) -> scrollCell((x + 1) + "," + (y + 1)).size(30, 16));
+        ListWidget<IWidget, ?> horizontalList = new ListWidget<>()
+                .scrollDirection(GuiAxis.X)
+                .size(166, 24)
+                .children(30, i -> scrollCell(String.valueOf(i + 1)).width(24).heightRel(1f));
+        return new ModularPanel("scroll_direction")
+                .size(180, 186)
+                .padding(7)
+                .listenGuiAction((IGuiAction.MouseScroll) (direction, amount) -> {
+                    lastScroll.setStringValue(direction + " " + amount);
+                    return false;
+                })
+                .child(Flow.column()
+                        .sizeRel(1f)
+                        .childPadding(4)
+                        .crossAxisAlignment(Alignment.CrossAxis.START)
+                        .child(IKey.dynamic(() -> "Last scroll: " + lastScroll.getStringValue()).asWidget())
+                        .child(IKey.dynamic(() -> "Vertical: " + verticalList.getScrollY() +
+                                "  Grid: " + grid.getScrollX() + "," + grid.getScrollY()).asWidget())
+                        .child(Flow.row()
+                                .widthRel(1f)
+                                .height(90)
+                                .mainAxisAlignment(Alignment.MainAxis.SPACE_BETWEEN)
+                                .child(verticalList)
+                                .child(grid))
+                        .child(IKey.dynamic(() -> "Horizontal: " + horizontalList.getScrollX()).asWidget())
+                        .child(horizontalList));
+    }
+
+    private static Widget<?> scrollCell(String text) {
+        return new Widget<>()
+                .widgetTheme(IThemeApi.BUTTON)
+                .overlay(IKey.str(text));
     }
 
     private static Rectangle rndRect(IntList colors, Random random) {
