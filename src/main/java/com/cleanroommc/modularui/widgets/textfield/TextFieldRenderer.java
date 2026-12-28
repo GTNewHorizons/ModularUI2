@@ -4,6 +4,7 @@ import com.cleanroommc.modularui.drawable.text.TextRenderer;
 import com.cleanroommc.modularui.utils.Color;
 import com.cleanroommc.modularui.utils.GlStateManager;
 import com.cleanroommc.modularui.utils.Platform;
+import com.cleanroommc.modularui.widget.scroll.ScrollArea;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -37,6 +38,11 @@ public class TextFieldRenderer extends TextRenderer {
 
     public TextFieldRenderer(TextFieldHandler handler) {
         this.handler = handler;
+    }
+
+    void updateScrollSize(ScrollArea area) {
+        int textWidth = (int) Math.ceil(getLastActualWidth());
+        area.getScrollX().setScrollSize(Math.max(0, textWidth + area.getPadding().horizontal()));
     }
 
     public void toggleCursor() {
