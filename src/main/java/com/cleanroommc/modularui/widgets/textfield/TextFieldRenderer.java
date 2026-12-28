@@ -40,7 +40,7 @@ public class TextFieldRenderer extends TextRenderer {
         this.handler = handler;
     }
 
-    void updateScrollSize(ScrollArea area) {
+   public void updateScrollSize(ScrollArea area) {
         int textWidth = (int) Math.ceil(getLastActualWidth());
         area.getScrollX().setScrollSize(Math.max(0, textWidth + area.getPadding().horizontal()));
     }
