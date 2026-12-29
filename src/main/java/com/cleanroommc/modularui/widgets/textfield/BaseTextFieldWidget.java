@@ -137,7 +137,7 @@ public class BaseTextFieldWidget<W extends BaseTextFieldWidget<W>> extends Abstr
         } else {
             this.renderer.draw(this.handler.getText());
         }
-        getScrollArea().getScrollX().setScrollSize(Math.max(0, (int) (this.renderer.getLastActualWidth() + 0.5f)));
+        this.renderer.updateScrollSize(getScrollArea());
     }
 
     @Override
