@@ -114,6 +114,8 @@ public class ScrollArea extends Area {
             return false;
         }
 
+        // a swipe to the right has the same sign as a swipe up. Shift marks a scroll of the vertical wheel
+        if (data == this.scrollX && !shift) scroll = -scroll;
         int scrollAmount = (int) Math.copySign(data.getScrollSpeed(), scroll);
         int scrollTo;
         if (data.isAnimating()) {
