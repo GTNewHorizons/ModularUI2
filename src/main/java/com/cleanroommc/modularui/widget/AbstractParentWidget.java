@@ -89,6 +89,7 @@ public class AbstractParentWidget<I extends IWidget, W extends AbstractParentWid
             child.initialise(this, true);
         }
         onChildAdd(child);
+        scheduleResize();
         return true;
     }
 
@@ -96,6 +97,7 @@ public class AbstractParentWidget<I extends IWidget, W extends AbstractParentWid
         if (this.children.remove(child)) {
             if (isValid()) child.dispose();
             onChildRemove(child);
+            scheduleResize();
             return true;
         }
         return false;
@@ -103,11 +105,12 @@ public class AbstractParentWidget<I extends IWidget, W extends AbstractParentWid
 
     protected boolean remove(int index) {
         if (index < 0) {
-            index = getChildren().size() + index + 1;
+            index += getChildren().size();
         }
         I child = this.children.remove(index);
         if (isValid()) child.dispose();
         onChildRemove(child);
+        scheduleResize();
         return true;
     }
 
@@ -118,6 +121,7 @@ public class AbstractParentWidget<I extends IWidget, W extends AbstractParentWid
             onChildRemove(i);
         }
         this.children.clear();
+        scheduleResize();
         return true;
     }
 
