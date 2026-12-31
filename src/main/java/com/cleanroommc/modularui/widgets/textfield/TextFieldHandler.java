@@ -97,7 +97,7 @@ public class TextFieldHandler {
                 this.renderer.setSimulate(true);
                 this.renderer.draw(this.text);
                 this.renderer.setSimulate(false);
-                this.scrollArea.getScrollX().setScrollSize((int) this.renderer.getLastActualWidth());
+                this.renderer.updateScrollSize(this.scrollArea);
                 if (this.scrollArea.getScrollX().isScrollBarActive(this.scrollArea)) {
                     String line = this.text.get(main.y);
                     int scrollTo = (int) this.renderer.getPosOf(this.renderer.measureLines(Collections.singletonList(line)), new Point(main.x, 0)).x;
@@ -390,9 +390,7 @@ public class TextFieldHandler {
             } else {
                 String maxLine = this.text.get(Math.min(this.text.size() - 1, max.y));
                 this.text.set(min.y, minLine.substring(0, min.x) + maxLine.substring(max.x));
-                if (max.y > min.y + 1) {
-                    this.text.subList(min.y + 1, max.y + 1).clear();
-                }
+                this.text.subList(min.y + 1, max.y + 1).clear();
             }
             setCursor(min.y, min.x, false);
         } else {
