@@ -35,6 +35,10 @@ public class TileEntityGuiFactory extends AbstractUIFactory<PosGuiData> {
         GuiManager.open(this, data, (EntityPlayerMP) player);
     }
 
+    /**
+     * @deprecated the server refuses this, send your own packet and call {@link #open} on the server
+     */
+    @Deprecated
     @SideOnly(Side.CLIENT)
     public <T extends TileEntity & IGuiHolder<PosGuiData>> void openClient(T tile) {
         verifyTile(Platform.getClientPlayer(), tile);
@@ -42,6 +46,10 @@ public class TileEntityGuiFactory extends AbstractUIFactory<PosGuiData> {
         GuiManager.openFromClient(this, data);
     }
 
+    /**
+     * @deprecated the server refuses this, send your own packet and call {@link #open} on the server
+     */
+    @Deprecated
     @SideOnly(Side.CLIENT)
     public void openClient(int x, int y, int z) {
         GuiManager.openFromClient(this, new PosGuiData(Platform.getClientPlayer(), x, y, z));

@@ -4,6 +4,7 @@ import com.cleanroommc.modularui.ModularUI;
 import com.cleanroommc.modularui.api.inventory.ClickType;
 import com.cleanroommc.modularui.core.mixins.early.minecraft.ContainerAccessor;
 import com.cleanroommc.modularui.factory.GuiData;
+import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.network.NetworkUtils;
 import com.cleanroommc.modularui.utils.Platform;
 import com.cleanroommc.modularui.utils.item.ItemHandlerHelper;
@@ -15,10 +16,12 @@ import com.cleanroommc.modularui.widgets.slot.SlotGroup;
 
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -56,6 +59,8 @@ public class ModularContainer extends Container {
     private final List<ModularSlot> phantomSlots = new ArrayList<>();
     private final List<ModularSlot> shiftClickSlots = new ArrayList<>();
     private GuiData guiData;
+    // the tile this was opened for, null if it's not bound to one
+    private TileEntity tile;
     private UISettings settings;
 
     @SideOnly(Side.CLIENT)
@@ -70,6 +75,7 @@ public class ModularContainer extends Container {
         this.syncManager.construct(this, mainPanelName);
         this.settings = settings;
         this.guiData = guiData;
+        this.tile = getCurrentTile();
         sortShiftClickSlots();
         this.constructed = true;
     }
@@ -237,13 +243,30 @@ public class ModularContainer extends Container {
         return !(slotIn instanceof ModularSlot slot) || slot.canDragIntoSlot();
     }
 
+    private @Nullable TileEntity getCurrentTile() {
+        return this.guiData instanceof PosGuiData posGuiData ? posGuiData.getTileEntity() : null;
+    }
+
+    /**
+     * @return false if the tile this was opened for was removed or replaced
+     */
+    public boolean isTileThere() {
+        return this.tile == getCurrentTile();
+    }
+
     @Override
     public boolean canInteractWith(@NotNull EntityPlayer playerIn) {
-        return this.settings.canPlayerInteractWithUI(playerIn);
+        // the tile can be removed or replaced while this is open
+        return isTileThere() && this.settings.canPlayerInteractWithUI(playerIn);
     }
 
     @Override
     public ItemStack slotClick(int slotId, int mouseButton, int mode, EntityPlayer player) {
+        if (player instanceof EntityPlayerMP playerMP && !isTileThere()) {
+            // the tile can be gone before the next player tick closes this, show the client what it really has
+            playerMP.sendContainerToPlayer(this);
+            return null;
+        }
         ClickType clickTypeIn = ClickType.fromNumber(mode);
         ItemStack returnable = null;
         InventoryPlayer inventoryplayer = player.inventory;
