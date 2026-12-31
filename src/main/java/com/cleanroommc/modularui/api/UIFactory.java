@@ -1,6 +1,10 @@
 package com.cleanroommc.modularui.api;
 
+import com.cleanroommc.modularui.factory.EntityGuiData;
 import com.cleanroommc.modularui.factory.GuiData;
+import com.cleanroommc.modularui.factory.GuiManager;
+import com.cleanroommc.modularui.factory.ItemStackGuiData;
+import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.GuiContainerWrapper;
 import com.cleanroommc.modularui.screen.ModularContainer;
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -90,6 +94,20 @@ public interface UIFactory<D extends GuiData> {
      */
     default boolean canInteractWith(EntityPlayer player, D guiData) {
         return player == guiData.getPlayer();
+    }
+
+    /**
+     * Checks if a client may open this ui with {@link GuiManager#openFromClient(UIFactory, GuiData)}. Is called on the server, before the ui is
+     * built. By default, uis bound to a position, an entity or an item stack can only be opened by the server. If you override this for one of
+     * those, check everything the server checks before it opens the ui, for example when the block is right-clicked.
+     *
+     * @param player  player who wants to open the ui
+     * @param guiData gui data the client sent
+     * @return if the ui should be opened
+     */
+    default boolean canOpenFromClient(EntityPlayer player, D guiData) {
+        if (guiData instanceof PosGuiData || guiData instanceof EntityGuiData || guiData instanceof ItemStackGuiData) return false;
+        return canInteractWith(player, guiData);
     }
 
     /**
