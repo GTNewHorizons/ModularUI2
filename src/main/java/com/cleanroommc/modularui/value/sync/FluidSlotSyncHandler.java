@@ -225,7 +225,7 @@ public class FluidSlotSyncHandler extends ValueSyncHandler<FluidStack, FluidSlot
                 } else if (lastStoredPhantomFluid != null) {
                     FluidStack toFill = lastStoredPhantomFluid.copy();
                     toFill.amount = controlsAmount ? 1000 : 1;
-                    fluidTank.fill(lastStoredPhantomFluid, true);
+                    fluidTank.fill(toFill, true);
                 }
             }
         } else if (mouseData.mouseButton == 2 && currentFluid != null && canDrainSlot) {
@@ -285,7 +285,7 @@ public class FluidSlotSyncHandler extends ValueSyncHandler<FluidStack, FluidSlot
             }
 
             // 2. Try to fill one container in a stack
-            int amountToFill = Math.min(containerCapacity - containerAmount, fluidTank.getFluidAmount());
+            int amountToFill = drainableAmount(initialFluid, containerCapacity - containerAmount);
             if (amountToFill <= 0) {
                 return;
             }
@@ -335,6 +335,8 @@ public class FluidSlotSyncHandler extends ValueSyncHandler<FluidStack, FluidSlot
             containersToFill = 1;
         }
 
+        containersToFill = drainableAmount(tankFluid, containersToFill * amountToFill) / amountToFill;
+
         if (containersToFill == 0) {
             return 0;
         }
@@ -345,6 +347,14 @@ public class FluidSlotSyncHandler extends ValueSyncHandler<FluidStack, FluidSlot
         int amountToDrain = containersToFill * amountToFill;
         fluidTank.drain(amountToDrain, true);
         return amountToDrain;
+    }
+
+    /**
+     * Gets the amount that can be drained from the tank. It can be less than the displayed amount.
+     */
+    private int drainableAmount(FluidStack fluid, int maxAmount) {
+        FluidStack drainable = maxAmount > 0 ? fluidTank.drain(maxAmount, false) : null;
+        return drainable != null && drainable.isFluidEqual(fluid) ? drainable.amount : 0;
     }
 
     protected void fillFluid(@NotNull FluidStack heldFluid, boolean processFullStack) {
