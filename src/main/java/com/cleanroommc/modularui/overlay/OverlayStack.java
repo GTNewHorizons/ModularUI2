@@ -27,6 +27,10 @@ public class OverlayStack {
 
     private static final List<ModularScreen> overlay = new ArrayList<>();
 
+    public static boolean isEmpty() {
+        return overlay.isEmpty();
+    }
+
     public static void foreach(Consumer<ModularScreen> function, boolean topToBottom) {
         if (topToBottom) {
             for (int i = overlay.size() - 1; i >= 0; i--) {

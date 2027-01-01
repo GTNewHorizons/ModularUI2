@@ -189,6 +189,7 @@ public class ClientScreenHandler {
 
     @SubscribeEvent
     public void preDraw(TickEvent.RenderTickEvent event) {
+        if (currentScreen == null && OverlayStack.isEmpty()) return;
         if (event.phase == TickEvent.Phase.START) {
             GL11.glEnable(GL11.GL_STENCIL_TEST);
         }
