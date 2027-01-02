@@ -71,6 +71,10 @@ public class GuiManager {
     public static <T extends GuiData> void open(@NotNull UIFactory<T> factory, @NotNull T guiData, EntityPlayerMP player) {
         if (player instanceof FakePlayer || openedContainers.contains(player)) return;
         openedContainers.add(player);
+        if (guiData instanceof PlayerInventoryGuiData inventoryGuiData) {
+            // an older screen of this item can save something when it closes, do that before this one reads the item
+            ModularNetwork.SERVER.closeScreensOf(player, inventoryGuiData);
+        }
         // create panel, collect sync handlers and create container
         UISettings settings = new UISettings(RecipeViewerSettings.DUMMY);
         settings.defaultCanInteractWith(factory, guiData);

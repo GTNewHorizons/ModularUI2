@@ -34,6 +34,10 @@ public class SidedTileEntityGuiFactory extends AbstractUIFactory<SidedPosGuiData
         GuiManager.open(this, data, (EntityPlayerMP) player);
     }
 
+    /**
+     * @deprecated the server refuses this, send your own packet and call {@link #open} on the server
+     */
+    @Deprecated
     @SideOnly(Side.CLIENT)
     public <T extends TileEntity & IGuiHolder<SidedPosGuiData>> void openClient(T tile, ForgeDirection facing) {
         Objects.requireNonNull(facing);
@@ -42,6 +46,10 @@ public class SidedTileEntityGuiFactory extends AbstractUIFactory<SidedPosGuiData
         GuiManager.openFromClient(this, data);
     }
 
+    /**
+     * @deprecated the server refuses this, send your own packet and call {@link #open} on the server
+     */
+    @Deprecated
     @SideOnly(Side.CLIENT)
     public void openClient(int x, int y, int z, ForgeDirection facing) {
         Objects.requireNonNull(facing);
